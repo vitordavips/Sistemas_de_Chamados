@@ -1,0 +1,24 @@
+# frontend/.dockerignore
+# ---------------------------------------------------------------------------
+# Arquivos e diretórios ignorados ao construir a imagem do frontend.
+# Evita copiar lixo e reduz o tamanho da imagem.
+# ---------------------------------------------------------------------------
+
+# Dependências instaladas localmente (serão instaladas no container)
+node_modules
+
+# Build de produção
+dist
+
+# Arquivos de ambiente
+.env
+
+# Controle de versão
+.git
+.gitignore
+
+# Documentação
+*.md
+
+# Cache do Vite
+.vite

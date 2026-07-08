@@ -1,0 +1,34 @@
+# backend/requirements.txt
+# ---------------------------------------------------------------------------
+# Dependências principais do backend FastAPI.
+# ---------------------------------------------------------------------------
+
+# Framework web principal
+fastapi
+
+# Servidor ASGI para rodar o FastAPI
+uvicorn[standard]
+
+# ORM para acesso ao banco de dados
+sqlalchemy
+
+# Driver MySQL para Python (usado pelo SQLAlchemy)
+pymysql
+
+# Ferramenta de migrações de banco de dados
+alembic
+
+# Carregamento de variáveis de ambiente a partir de .env
+python-dotenv
+
+# Validação de dados (já vem com FastAPI, mas declarado explicitamente)
+pydantic
+
+# Hash de senhas com bcrypt
+passlib[bcrypt]
+
+# Geração e validação de tokens JWT
+python-jose[cryptography]
+
+# Suporte a formulários multipart (upload de arquivos)
+python-multipart

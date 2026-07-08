@@ -1,0 +1,92 @@
+# docker-compose.yml
+# ---------------------------------------------------------------------------
+# Orquestra os serviços do Sistema de Chamados: MySQL, FastAPI e React/Vite.
+# ---------------------------------------------------------------------------
+
+version: "3.8"
+
+services:
+  # ---------------------------------------------------------------------------
+  # Serviço do banco de dados MySQL 8
+  # ---------------------------------------------------------------------------
+  db:
+    image: mysql:8
+    container_name: chamados_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_segura}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chamados_db}
+      MYSQL_USER: ${MYSQL_USER:-chamados_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-chamados_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - chamados_network
+    # Healthcheck para verificar se o MySQL está pronto para conexões
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Serviço do backend FastAPI
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chamados_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      DATABASE_URL: mysql+pymysql://chamados_user:chamados_pass@db:3306/chamados_db
+      SECRET_KEY: sua-chave-secreta-aqui
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+    networks:
+      - chamados_network
+    # O backend depende do banco de dados estar saudável
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Serviço do frontend React/Vite
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: chamados_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      VITE_API_URL: http://localhost:8000
+    networks:
+      - chamados_network
+    # O frontend depende do backend estar disponível
+    depends_on:
+      - backend
+
+# ---------------------------------------------------------------------------
+# Rede customizada para comunicação entre os serviços
+# ---------------------------------------------------------------------------
+networks:
+  chamados_network:
+    driver: bridge
+
+# ---------------------------------------------------------------------------
+# Volumes nomeados para persistência de dados
+# ---------------------------------------------------------------------------
+volumes:
+  db_data:

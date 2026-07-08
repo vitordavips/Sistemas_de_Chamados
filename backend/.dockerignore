@@ -1,0 +1,29 @@
+# backend/.dockerignore
+# ---------------------------------------------------------------------------
+# Arquivos e diretórios ignorados ao construir a imagem do backend.
+# Evita copiar lixo e reduz o tamanho da imagem.
+# ---------------------------------------------------------------------------
+
+# Cache do Python
+__pycache__
+*.pyc
+*.pyo
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+
+# Arquivos de ambiente
+.env
+
+# Controle de versão
+.git
+.gitignore
+
+# Documentação
+*.md
+
+# Cache de testes e tipagem
+.pytest_cache
+.mypy_cache
